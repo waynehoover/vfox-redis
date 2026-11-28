@@ -3,8 +3,12 @@
 function PLUGIN:PostInstall(ctx)
     local rootPath = ctx.rootPath
 
-    -- Redis doesn't need configure, just make with PREFIX
-    local build_cmd = string.format('cd "%s" && make PREFIX="%s" install', rootPath, rootPath)
+    -- Redis doesn't need configure, just make with PREFIX. Run install in src/:
+    -- since 8.12 the top-level `make install` also builds every bundled module
+    -- (RediSearch, RedisJSON, ...), which needs GNU Make 4, cmake and Rust and
+    -- fails the whole install when any module fails. src/ installs only the core
+    -- binaries, as the top-level target did before, in every Redis version.
+    local build_cmd = string.format('cd "%s" && make -C src PREFIX="%s" install', rootPath, rootPath)
 
     print("Compiling Redis from source...")
     local result = os.execute(build_cmd)
